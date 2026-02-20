@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Moodle Assignment Solver — EE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Exo+2:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════ */
+:root {
+  --bg:          #0a0e17;
+  --bg2:         #0f1520;
+  --panel:       #111927;
+  --panel2:      #152030;
+  --border:      #1e3048;
+  --border2:     #254060;
+  --accent:      #00c8ff;
+  --accent2:     #0090c0;
+  --accent-dim:  rgba(0,200,255,0.12);
+  --accent-glow: rgba(0,200,255,0.25);
+  --amber:       #ffb300;
+  --amber-dim:   rgba(255,179,0,0.12);
+  --green:       #00e676;
+  --green-dim:   rgba(0,230,118,0.12);
+  --red:         #ff5252;
+  --text:        #d0e8f8;
+  --text2:       #7a9db8;
+  --text3:       #3d6070;
+  --mono:        'Share Tech Mono', monospace;
+  --head:        'Rajdhani', sans-serif;
+  --body:        'Exo 2', sans-serif;
+  --r:           10px;
+  --r2:          6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* circuit-board background pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,200,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,200,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══════════════════════════════════════
+   HEADER
+═══════════════════════════════════════ */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(10,14,23,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+}
+
+.header-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1rem 0;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+/* animated bolt icon */
+.hdr-icon {
+  width: 46px; height: 46px;
+  background: linear-gradient(135deg, #003850, #006080);
+  border: 1.5px solid var(--accent2);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 16px rgba(0,200,255,0.2);
+  position: relative;
+  overflow: hidden;
+}
+.hdr-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(0,200,255,0.15) 100%);
+}
+.hdr-icon svg { width: 24px; height: 24px; color: var(--accent); position: relative; z-index: 1; }
+
+.hdr-text { flex: 1; }
+.hdr-text h1 {
+  font-family: var(--head);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1;
+}
+.hdr-text h1 span { color: var(--accent); }
+.hdr-text p {
+  font-size: 0.72rem;
+  color: var(--text2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.hdr-badge {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent2);
+  padding: 4px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════ */
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* section intro */
+.page-intro {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+.page-intro .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--amber);
+  background: var(--amber-dim);
+  border: 1px solid rgba(255,179,0,0.25);
+  padding: 5px 14px;
+  border-radius: 4px;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+}
+.page-intro h2 {
+  font-family: var(--head);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text2);
+  letter-spacing: 0.06em;
+}
+
+/* ═══════════════════════════════════════
+   QUESTION CARD
+═══════════════════════════════════════ */
+.q-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 1.75rem;
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  animation: cardIn 0.5s ease both;
+}
+.q-card:nth-child(1) { animation-delay: 0.05s; }
+.q-card:nth-child(2) { animation-delay: 0.10s; }
+.q-card:nth-child(3) { animation-delay: 0.15s; }
+.q-card:nth-child(4) { animation-delay: 0.20s; }
+.q-card:nth-child(5) { animation-delay: 0.25s; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.q-card:hover {
+  border-color: var(--border2);
+  box-shadow: 0 0 30px rgba(0,200,255,0.06);
+}
+
+/* left accent bar */
+.q-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+  border-radius: 3px 0 0 3px;
+}
+
+/* card header */
+.q-head {
+  padding: 1rem 1.5rem 1rem 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel2);
+}
+
+.q-num {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent2);
+  padding: 3px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.q-title {
+  font-family: var(--head);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex: 1;
+}
+
+.q-freq {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+}
+
+/* card body */
+.q-body { padding: 1.5rem 1.75rem; }
+
+/* question text */
+.q-text {
+  font-family: var(--body);
+  font-size: 0.92rem;
+  font-weight: 300;
+  color: #b0cfe0;
+  line-height: 1.85;
+  margin-bottom: 1.25rem;
+}
+
+/* ── INLINE INPUT ── */
+.q-text .ival {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--amber);
+  background: var(--amber-dim);
+  border: none;
+  border-bottom: 2px solid rgba(255,179,0,0.5);
+  padding: 1px 6px 1px 4px;
+  border-radius: 3px 3px 0 0;
+  outline: none;
+  min-width: 32px;
+  width: auto;
+  text-align: center;
+  vertical-align: baseline;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  /* hide number spin arrows */
+  -moz-appearance: textfield;
+}
+.q-text .ival::-webkit-outer-spin-button,
+.q-text .ival::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.q-text .ival:focus {
+  background: rgba(255,179,0,0.2);
+  border-bottom-color: var(--amber);
+  box-shadow: 0 3px 12px rgba(255,179,0,0.2);
+}
+
+/* ask label */
+.q-ask {
+  font-family: var(--body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  padding: 8px 14px;
+  background: var(--accent-dim);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+
+/* formula hint */
+.q-formula {
+  background: #080d14;
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: #4a9060;
+  line-height: 1.9;
+}
+.q-formula .fv { color: #5ab8d8; }
+.q-formula .fn { color: #80d0a0; }
+
+/* SOLVE button */
+.solve-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--head);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 28px;
+  background: linear-gradient(135deg, #004060, #006090);
+  color: var(--accent);
+  border: 1.5px solid var(--accent2);
+  border-radius: var(--r2);
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: 0 0 16px rgba(0,200,255,0.15);
+}
+.solve-btn:hover {
+  background: linear-gradient(135deg, #005070, #0080b0);
+  box-shadow: 0 0 24px rgba(0,200,255,0.3);
+  transform: translateY(-1px);
+}
+.solve-btn:active { transform: scale(0.97); }
+.solve-btn svg { width: 15px; height: 15px; }
+
+/* ── RESULT PANEL ── */
+.q-result {
+  display: none;
+  margin-top: 1.25rem;
+  animation: resIn 0.3s ease both;
+}
+.q-result.visible { display: block; }
+
+@keyframes resIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.res-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 0.85rem 1rem;
+  transition: box-shadow 0.2s;
+}
+.res-card:hover { box-shadow: 0 0 14px rgba(0,200,255,0.08); }
+
+.res-label {
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.res-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.res-val {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--green);
+  flex: 1;
+  word-break: break-all;
+}
+
+.res-unit {
+  font-size: 0.68rem;
+  color: var(--text2);
+  flex-shrink: 0;
+}
+
+/* final answer card */
+.res-card.final {
+  grid-column: span 2;
+  background: linear-gradient(135deg, #002838, #003d55);
+  border-color: var(--accent2);
+  box-shadow: 0 0 20px rgba(0,200,255,0.12);
+}
+.res-card.final .res-label { color: rgba(0,200,255,0.6); }
+.res-card.final .res-val { font-size: 1.7rem; color: var(--accent); }
+.res-card.final .res-unit { color: rgba(0,200,255,0.5); font-size: 0.75rem; }
+
+/* copy button */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  padding: 3px 7px;
+  border-radius: 3px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.copy-btn:hover { background: var(--accent-dim); color: var(--accent); border-color: var(--accent2); }
+.copy-btn.copied { background: var(--green-dim); color: var(--green); border-color: #00a050; }
+.copy-btn svg { width: 10px; height: 10px; }
+
+/* error state */
+.q-error {
+  display: none;
+  margin-top: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--red);
+  background: rgba(255,82,82,0.08);
+  border: 1px solid rgba(255,82,82,0.2);
+  border-radius: var(--r2);
+  padding: 8px 12px;
+}
+.q-error.visible { display: block; }
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text3);
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+  letter-spacing: 0.06em;
+  position: relative;
+  z-index: 1;
+}
+footer span { color: var(--red); }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 640px) {
+  .header-inner { padding: 0.85rem 0; }
+  .hdr-text h1 { font-size: 1.1rem; }
+  .hdr-badge { display: none; }
+  .q-body { padding: 1.1rem 1.2rem; }
+  .q-head { padding: 0.85rem 1.2rem; }
+  .res-grid { grid-template-columns: 1fr; }
+  .res-card.final { grid-column: span 1; }
+  .res-card.final .res-val { font-size: 1.3rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="header-inner">
+    <div class="hdr-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+    </div>
+    <div class="hdr-text">
+      <h1>Moodle <span>Assignment</span> Solver</h1>
+      <p>Electrical Engineering &mdash; Interactive Worksheet</p>
+    </div>
+    <div class="hdr-badge">EE / POWER SYSTEMS</div>
+  </div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main>
+
+  <div class="page-intro">
+    <div class="tag">
+      <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="4"/></svg>
+      5 Questions &mdash; Edit values inline &rarr; Press Solve
+    </div>
+    <h2>Edit the highlighted numbers, then press Solve to calculate.</h2>
+  </div>
+
+  <!-- ═══════════════════════════
+       Q1 — Annual Load Factor
+  ═══════════════════════════ -->
+  <div class="q-card" id="card-q1">
+    <div class="q-head">
+      <span class="q-num">Q1</span>
+      <span class="q-title">Annual Load Factor</span>
+      <span class="q-freq">f = 50 Hz</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">
+        Consider a thermal power station of
+        <input class="ival" id="q1-capacity" type="number" value="103" style="width:48px"> MW,
+        which delivers
+        <input class="ival" id="q1-load1" type="number" value="126" style="width:48px"> MW for
+        <input class="ival" id="q1-h1" type="number" value="7" style="width:32px"> hours,
+        <input class="ival" id="q1-load2" type="number" value="80" style="width:44px"> MW for
+        <input class="ival" id="q1-h2" type="number" value="2" style="width:32px"> hours,
+        and shut down for remaining hours of the day.
+        The load demand of the plant is same every day throughout the year except the maintenance days.
+        The power station is shut down for maintenance for
+        <input class="ival" id="q1-mdays" type="number" value="38" style="width:36px"> days each year.
+      </div>
+      <div class="q-ask">Calculate the annual load factor (in %).</div>
+      <div class="q-formula">
+        <span class="fn">Daily Energy</span>  = <span class="fv">&Sigma;(Load &times; Hours)</span> &nbsp;[MWh/day]<br>
+        <span class="fn">Operating Days</span> = <span class="fv">365 &minus; Maintenance Days</span><br>
+        <span class="fn">Annual Energy</span>  = <span class="fv">Daily Energy &times; Operating Days</span><br>
+        <span class="fn">Max Possible</span>   = <span class="fv">Rated Capacity &times; 8760</span><br>
+        <span class="fn">Annual Load Factor</span> = <span class="fv">(Annual Energy / Max Possible) &times; 100</span>
+      </div>
+      <button class="solve-btn" onclick="solveQ1()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Solve
+      </button>
+      <div class="q-error" id="q1-err"></div>
+      <div class="q-result" id="q1-result">
+        <div class="res-grid">
+          <div class="res-card">
+            <div class="res-label">Daily Energy Generated</div>
+            <div class="res-row">
+              <span class="res-val" id="q1-r1">—</span>
+              <span class="res-unit">MWh/day</span>
+              <button class="copy-btn" id="q1-c1" onclick="cp('q1-r1','q1-c1')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Operating Days</div>
+            <div class="res-row">
+              <span class="res-val" id="q1-r2">—</span>
+              <span class="res-unit">days/yr</span>
+              <button class="copy-btn" id="q1-c2" onclick="cp('q1-r2','q1-c2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Annual Energy Generated</div>
+            <div class="res-row">
+              <span class="res-val" id="q1-r3">—</span>
+              <span class="res-unit">MWh/yr</span>
+              <button class="copy-btn" id="q1-c3" onclick="cp('q1-r3','q1-c3')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Maximum Possible Energy</div>
+            <div class="res-row">
+              <span class="res-val" id="q1-r4">—</span>
+              <span class="res-unit">MWh/yr</span>
+              <button class="copy-btn" id="q1-c4" onclick="cp('q1-r4','q1-c4')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card final">
+            <div class="res-label">Annual Load Factor</div>
+            <div class="res-row">
+              <span class="res-val" id="q1-ans">—</span>
+              <span class="res-unit">%</span>
+              <button class="copy-btn" id="q1-ca" onclick="cp('q1-ans','q1-ca')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════
+       Q2 — Units Generated Per Hour
+  ═══════════════════════════ -->
+  <div class="q-card" id="card-q2">
+    <div class="q-head">
+      <span class="q-num">Q2</span>
+      <span class="q-title">Units Generated Per Hour</span>
+      <span class="q-freq">Nuclear Plant</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">
+        Consider a nuclear power plant that supplies four areas whose peak loads are
+        <input class="ival" id="q2-p1" type="number" value="20" style="width:38px"> MW,
+        <input class="ival" id="q2-p2" type="number" value="8" style="width:32px"> MW,
+        <input class="ival" id="q2-p3" type="number" value="8" style="width:32px"> MW, and
+        <input class="ival" id="q2-p4" type="number" value="7" style="width:32px"> MW respectively.
+        The diversity factor of the power plant is
+        <input class="ival" id="q2-df" type="number" value="1.4" step="0.01" style="width:44px">.
+        The average annual load factor is
+        <input class="ival" id="q2-lf" type="number" value="61" style="width:38px"> %.
+      </div>
+      <div class="q-ask">Determine the electrical units (in kWh) generated per hour.</div>
+      <div class="q-formula">
+        <span class="fn">Sum of Peaks</span>     = <span class="fv">&Sigma;(Individual Peak Loads)</span><br>
+        <span class="fn">Maximum Demand</span>   = <span class="fv">Sum of Peaks / Diversity Factor</span><br>
+        <span class="fn">Average Load</span>     = <span class="fv">Load Factor &times; Maximum Demand</span><br>
+        <span class="fn">Units per Hour</span>   = <span class="fv">Average Load &times; 1000</span>
+      </div>
+      <button class="solve-btn" onclick="solveQ2()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Solve
+      </button>
+      <div class="q-error" id="q2-err"></div>
+      <div class="q-result" id="q2-result">
+        <div class="res-grid">
+          <div class="res-card">
+            <div class="res-label">Sum of Individual Peaks</div>
+            <div class="res-row">
+              <span class="res-val" id="q2-r1">—</span>
+              <span class="res-unit">MW</span>
+              <button class="copy-btn" id="q2-c1" onclick="cp('q2-r1','q2-c1')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Maximum Demand</div>
+            <div class="res-row">
+              <span class="res-val" id="q2-r2">—</span>
+              <span class="res-unit">MW</span>
+              <button class="copy-btn" id="q2-c2" onclick="cp('q2-r2','q2-c2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Average Load</div>
+            <div class="res-row">
+              <span class="res-val" id="q2-r3">—</span>
+              <span class="res-unit">MW</span>
+              <button class="copy-btn" id="q2-c3" onclick="cp('q2-r3','q2-c3')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card final">
+            <div class="res-label">Units Generated per Hour</div>
+            <div class="res-row">
+              <span class="res-val" id="q2-ans">—</span>
+              <span class="res-unit">kWh</span>
+              <button class="copy-btn" id="q2-ca" onclick="cp('q2-ans','q2-ca')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════
+       Q3 — Annual Coal Cost
+  ═══════════════════════════ -->
+  <div class="q-card" id="card-q3">
+    <div class="q-head">
+      <span class="q-num">Q3</span>
+      <span class="q-title">Annual Coal Bill</span>
+      <span class="q-freq">Thermal Plant</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">
+        Consider a thermal power plant for which the maximum load demand is
+        <input class="ival" id="q3-maxdem" type="number" value="3" style="width:32px"> MW.
+        The annual average to maximum load demand on the power plant is
+        <input class="ival" id="q3-lf" type="number" value="0.3" step="0.01" style="width:44px">.
+        The boiler and turbine used in the thermal power plant have the efficiencies as
+        <input class="ival" id="q3-eff-b" type="number" value="60" style="width:38px">% and
+        <input class="ival" id="q3-eff-t" type="number" value="85" style="width:38px">% respectively.
+        The power plant is purchasing the bituminous coal at a price of Rs.
+        <input class="ival" id="q3-price" type="number" value="7390" style="width:56px"> per ton.
+        The average coal consumption is
+        <input class="ival" id="q3-rate" type="number" value="0.6" step="0.01" style="width:44px"> kg for generation of 1 unit of electricity.
+      </div>
+      <div class="q-ask">Determine the annual bill (in Rs) to be paid for the coal.</div>
+      <div class="q-formula">
+        <span class="fn">Average Load</span>    = <span class="fv">Load Factor &times; Maximum Demand</span><br>
+        <span class="fn">Annual Energy</span>   = <span class="fv">Average Load &times; 1000 &times; 8760</span> [kWh/yr]<br>
+        <span class="fn">Coal Required</span>   = <span class="fv">Coal Rate &times; Annual Energy / 1000</span> [tons/yr]<br>
+        <span class="fn">Annual Cost</span>     = <span class="fv">Price &times; Coal Required</span>
+      </div>
+      <button class="solve-btn" onclick="solveQ3()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Solve
+      </button>
+      <div class="q-error" id="q3-err"></div>
+      <div class="q-result" id="q3-result">
+        <div class="res-grid">
+          <div class="res-card">
+            <div class="res-label">Average Load</div>
+            <div class="res-row">
+              <span class="res-val" id="q3-r1">—</span>
+              <span class="res-unit">MW</span>
+              <button class="copy-btn" id="q3-c1" onclick="cp('q3-r1','q3-c1')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Annual Energy Generated</div>
+            <div class="res-row">
+              <span class="res-val" id="q3-r2">—</span>
+              <span class="res-unit">kWh/yr</span>
+              <button class="copy-btn" id="q3-c2" onclick="cp('q3-r2','q3-c2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Coal Required</div>
+            <div class="res-row">
+              <span class="res-val" id="q3-r3">—</span>
+              <span class="res-unit">tons/yr</span>
+              <button class="copy-btn" id="q3-c3" onclick="cp('q3-r3','q3-c3')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card final">
+            <div class="res-label">Annual Coal Bill</div>
+            <div class="res-row">
+              <span class="res-val" id="q3-ans">—</span>
+              <span class="res-unit">Rs.</span>
+              <button class="copy-btn" id="q3-ca" onclick="cp('q3-ans','q3-ca')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════
+       Q4 — Magnetizing Current
+  ═══════════════════════════ -->
+  <div class="q-card" id="card-q4">
+    <div class="q-head">
+      <span class="q-num">Q4</span>
+      <span class="q-title">Magnetizing Current of Transformer</span>
+      <span class="q-freq">f = 60 Hz</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">
+        Consider a single phase core type
+        <input class="ival" id="q4-freq" type="number" value="60" style="width:36px"> Hz transformer,
+        which has
+        <input class="ival" id="q4-n1" type="number" value="601" style="width:44px"> number of primary and
+        <input class="ival" id="q4-n2" type="number" value="178" style="width:44px"> number of secondary turns.
+        The transformer has the mean core length of
+        <input class="ival" id="q4-lc" type="number" value="185" style="width:44px"> cm.
+        An air gap of
+        <input class="ival" id="q4-lg" type="number" value="0.9" step="0.1" style="width:44px"> mm exists in one of the limbs of the transformer.
+        When voltage of
+        <input class="ival" id="q4-v1" type="number" value="3916" style="width:52px"> Volt is applied to the primary side,
+        a maximum flux density of
+        <input class="ival" id="q4-B" type="number" value="1.4" step="0.1" style="width:44px"> Wb/sq.m is developed in the core.
+        Given that AT/cm for the flux density of
+        <input class="ival" id="q4-Bref" type="number" value="1.4" step="0.1" style="width:44px"> Wb/sq.m in the core to be
+        <input class="ival" id="q4-atcm" type="number" value="6" style="width:32px">.
+      </div>
+      <div class="q-ask">Determine the RMS value of the magnetizing current (in Amp).</div>
+      <div class="q-formula">
+        <span class="fn">H_core</span>    = <span class="fv">AT/cm &times; 100</span> [A/m]&nbsp;&nbsp;
+        <span class="fn">MMF_core</span>  = <span class="fv">H_core &times; L_core(m)</span><br>
+        <span class="fn">H_gap</span>     = <span class="fv">B / &mu;&#8320;</span> [A/m]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <span class="fn">MMF_gap</span>   = <span class="fv">H_gap &times; L_gap(m)</span><br>
+        <span class="fn">I_peak</span>    = <span class="fv">MMF_total / N</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <span class="fn">I_rms</span>     = <span class="fv">I_peak / &radic;2</span>
+      </div>
+      <button class="solve-btn" onclick="solveQ4()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Solve
+      </button>
+      <div class="q-error" id="q4-err"></div>
+      <div class="q-result" id="q4-result">
+        <div class="res-grid">
+          <div class="res-card">
+            <div class="res-label">Core MMF</div>
+            <div class="res-row">
+              <span class="res-val" id="q4-r1">—</span>
+              <span class="res-unit">AT</span>
+              <button class="copy-btn" id="q4-c1" onclick="cp('q4-r1','q4-c1')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Air Gap MMF</div>
+            <div class="res-row">
+              <span class="res-val" id="q4-r2">—</span>
+              <span class="res-unit">AT</span>
+              <button class="copy-btn" id="q4-c2" onclick="cp('q4-r2','q4-c2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Total MMF</div>
+            <div class="res-row">
+              <span class="res-val" id="q4-r3">—</span>
+              <span class="res-unit">AT</span>
+              <button class="copy-btn" id="q4-c3" onclick="cp('q4-r3','q4-c3')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Peak Magnetizing Current</div>
+            <div class="res-row">
+              <span class="res-val" id="q4-r4">—</span>
+              <span class="res-unit">A (peak)</span>
+              <button class="copy-btn" id="q4-c4" onclick="cp('q4-r4','q4-c4')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card final">
+            <div class="res-label">RMS Magnetizing Current</div>
+            <div class="res-row">
+              <span class="res-val" id="q4-ans">—</span>
+              <span class="res-unit">A (RMS)</span>
+              <button class="copy-btn" id="q4-ca" onclick="cp('q4-ans','q4-ca')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════
+       Q5 — Referred Resistance
+  ═══════════════════════════ -->
+  <div class="q-card" id="card-q5">
+    <div class="q-head">
+      <span class="q-num">Q5</span>
+      <span class="q-title">Transformer Resistance Referred to HV Side</span>
+      <span class="q-freq">Ideal Transformer</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">
+        Consider a single phase transformer for which the VA rating is
+        <input class="ival" id="q5-kva" type="number" value="51" style="width:38px"> kVA
+        and HV and LV side voltage ratings are
+        <input class="ival" id="q5-v1" type="number" value="2434" style="width:56px"> V and
+        <input class="ival" id="q5-v2" type="number" value="238" style="width:48px"> V respectively.
+        The LV side of the transformer is connected to a load which has lagging power factor of
+        <input class="ival" id="q5-pf" type="number" value="0.6" step="0.01" style="width:44px">.
+        The voltage across the load is to be maintained at
+        <input class="ival" id="q5-vload" type="number" value="238" style="width:48px"> V.
+        The load is drawing rated current. [Consider that the transformer is ideal in nature.]
+      </div>
+      <div class="q-ask">Determine the load resistance R (in Ohm) referred to the HV side.</div>
+      <div class="q-formula">
+        <span class="fn">S (VA)</span>  = <span class="fv">S (kVA) &times; 1000</span><br>
+        <span class="fn">a</span>       = <span class="fv">V1 / V2</span> (turns ratio)&nbsp;&nbsp;
+        <span class="fn">I2</span>      = <span class="fv">S / V2</span><br>
+        <span class="fn">Z2</span>      = <span class="fv">V2&sup2; / S</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <span class="fn">R2</span>      = <span class="fv">Z2 &times; cos&phi;</span><br>
+        <span class="fn">R&apos;</span> = <span class="fv">a&sup2; &times; R2 = (V1&sup2; / S) &times; cos&phi;</span>
+      </div>
+      <button class="solve-btn" onclick="solveQ5()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Solve
+      </button>
+      <div class="q-error" id="q5-err"></div>
+      <div class="q-result" id="q5-result">
+        <div class="res-grid">
+          <div class="res-card">
+            <div class="res-label">Secondary Current I2</div>
+            <div class="res-row">
+              <span class="res-val" id="q5-r1">—</span>
+              <span class="res-unit">A</span>
+              <button class="copy-btn" id="q5-c1" onclick="cp('q5-r1','q5-c1')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Load Impedance on LV Side</div>
+            <div class="res-row">
+              <span class="res-val" id="q5-r2">—</span>
+              <span class="res-unit">&Omega;</span>
+              <button class="copy-btn" id="q5-c2" onclick="cp('q5-r2','q5-c2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card">
+            <div class="res-label">Load Resistance on LV Side</div>
+            <div class="res-row">
+              <span class="res-val" id="q5-r3">—</span>
+              <span class="res-unit">&Omega;</span>
+              <button class="copy-btn" id="q5-c3" onclick="cp('q5-r3','q5-c3')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+          <div class="res-card final">
+            <div class="res-label">Referred Resistance to HV Side R&apos;</div>
+            <div class="res-row">
+              <span class="res-val" id="q5-ans">—</span>
+              <span class="res-unit">&Omega;</span>
+              <button class="copy-btn" id="q5-ca" onclick="cp('q5-ans','q5-ca')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>COPY</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  MOODLE ASSIGNMENT SOLVER &mdash; ELECTRICAL ENGINEERING &nbsp;|&nbsp;
+  Crafted with <span>&#10084;</span> by Akshat Singh
+</footer>
+
+<!-- ═══ JAVASCRIPT ═══ -->
+<script>
+
+/* ────────────────────────────────────────
+   SHARED UTILS
+──────────────────────────────────────── */
+function v(id) { return parseFloat(document.getElementById(id).value); }
+
+function set(id, val) {
+  document.getElementById(id).textContent = val.toFixed(4);
+}
+
+function showResult(qid) {
+  var r = document.getElementById(qid + '-result');
+  var e = document.getElementById(qid + '-err');
+  r.classList.remove('visible');
+  e.classList.remove('visible');
+  void r.offsetWidth;
+  r.classList.add('visible');
+  setTimeout(function() {
+    r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 60);
+}
+
+function showError(qid, msg) {
+  var e = document.getElementById(qid + '-err');
+  e.textContent = msg;
+  e.classList.add('visible');
+  document.getElementById(qid + '-result').classList.remove('visible');
+}
+
+/* copy button */
+var COPY_SVG  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:10px;height:10px"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:10px;height:10px"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function cp(valId, btnId) {
+  var text = document.getElementById(valId).textContent.trim();
+  if (!text || text === '—') return;
+  var btn = document.getElementById(btnId);
+  var orig = btn.innerHTML;
+  function done() {
+    btn.classList.add('copied');
+    btn.innerHTML = CHECK_SVG + 'DONE';
+    setTimeout(function() { btn.classList.remove('copied'); btn.innerHTML = orig; }, 1600);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function() { fbCopy(text, done); });
+  } else { fbCopy(text, done); }
+}
+function fbCopy(t, cb) {
+  var ta = document.createElement('textarea');
+  ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); cb(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* auto-resize inline inputs */
+function autoSize(el) {
+  var tmp = document.createElement('span');
+  tmp.style.cssText = 'visibility:hidden;position:absolute;font:' + getComputedStyle(el).font;
+  tmp.textContent = el.value || el.placeholder || '0';
+  document.body.appendChild(tmp);
+  el.style.width = Math.max(28, tmp.offsetWidth + 14) + 'px';
+  document.body.removeChild(tmp);
+}
+document.querySelectorAll('.ival').forEach(function(el) {
+  autoSize(el);
+  el.addEventListener('input', function() { autoSize(this); });
+});
+
+
+/* ────────────────────────────────────────
+   Q1 — Annual Load Factor
+──────────────────────────────────────── */
+function solveQ1() {
+  var cap    = v('q1-capacity');
+  var load1  = v('q1-load1');
+  var h1     = v('q1-h1');
+  var load2  = v('q1-load2');
+  var h2     = v('q1-h2');
+  var mdays  = v('q1-mdays');
+
+  if ([cap,load1,h1,load2,h2,mdays].some(isNaN) || cap<=0) {
+    showError('q1','All values must be valid numbers and rated capacity > 0.'); return;
+  }
+  if (h1+h2 > 24) { showError('q1','Total hours exceed 24 hours/day.'); return; }
+  if (mdays<0||mdays>=365) { showError('q1','Maintenance days must be 0–364.'); return; }
+
+  var dailyE  = load1*h1 + load2*h2;
+  var opDays  = 365 - mdays;
+  var annualE = dailyE * opDays;
+  var maxE    = cap * 8760;
+  var alf     = (annualE / maxE) * 100;
+
+  set('q1-r1', dailyE);
+  set('q1-r2', opDays);
+  set('q1-r3', annualE);
+  set('q1-r4', maxE);
+  set('q1-ans', alf);
+  showResult('q1');
+}
+
+
+/* ────────────────────────────────────────
+   Q2 — Units Generated Per Hour
+──────────────────────────────────────── */
+function solveQ2() {
+  var p1 = v('q2-p1'), p2 = v('q2-p2'), p3 = v('q2-p3'), p4 = v('q2-p4');
+  var df = v('q2-df');
+  var lf = v('q2-lf');
+
+  if ([p1,p2,p3,p4,df,lf].some(isNaN)) { showError('q2','All values must be valid numbers.'); return; }
+  if (df<=0) { showError('q2','Diversity factor must be > 0.'); return; }
+  if (lf<0||lf>100) { showError('q2','Load factor must be 0–100 %.'); return; }
+
+  var sumPeaks   = p1+p2+p3+p4;
+  var maxDemand  = sumPeaks / df;
+  var avgLoad    = (lf/100) * maxDemand;
+  var units      = avgLoad * 1000;
+
+  set('q2-r1', sumPeaks);
+  set('q2-r2', maxDemand);
+  set('q2-r3', avgLoad);
+  set('q2-ans', units);
+  showResult('q2');
+}
+
+
+/* ────────────────────────────────────────
+   Q3 — Annual Coal Bill
+──────────────────────────────────────── */
+function solveQ3() {
+  var maxD  = v('q3-maxdem');
+  var lf    = v('q3-lf');
+  var price = v('q3-price');
+  var rate  = v('q3-rate');
+
+  if ([maxD,lf,price,rate].some(isNaN)) { showError('q3','All values must be valid numbers.'); return; }
+  if (maxD<=0) { showError('q3','Maximum demand must be > 0.'); return; }
+  if (lf<0||lf>1) { showError('q3','Load factor (as decimal) must be 0–1.'); return; }
+
+  var avgLoad    = lf * maxD;
+  var annualE    = avgLoad * 1000 * 8760;        // kWh/yr (MW→kW ×1000)
+  var coalReq    = (rate * annualE) / 1000;      // tons/yr (kg→ton ÷1000)
+  var annualCost = price * coalReq;
+
+  set('q3-r1', avgLoad);
+  set('q3-r2', annualE);
+  set('q3-r3', coalReq);
+  set('q3-ans', annualCost);
+  showResult('q3');
+}
+
+
+/* ────────────────────────────────────────
+   Q4 — Magnetizing Current
+──────────────────────────────────────── */
+function solveQ4() {
+  var N     = v('q4-n1');
+  var lc    = v('q4-lc');
+  var lg    = v('q4-lg');
+  var B     = v('q4-B');
+  var atcm  = v('q4-atcm');
+
+  if ([N,lc,lg,B,atcm].some(isNaN)) { showError('q4','All values must be valid numbers.'); return; }
+  if (N<=0) { showError('q4','Primary turns N must be > 0.'); return; }
+  if (lc<0||lg<0||B<0||atcm<0) { showError('q4','No negative values allowed.'); return; }
+
+  var mu0      = 4 * Math.PI * 1e-7;
+  var lcM      = lc / 100;              // cm → m
+  var lgM      = lg / 1000;             // mm → m
+  var hCore    = atcm * 100;            // AT/cm → A/m
+  var mmfCore  = hCore * lcM;           // AT
+  var hGap     = B / mu0;              // A/m
+  var mmfGap   = hGap * lgM;           // AT
+  var mmfTotal = mmfCore + mmfGap;
+  var iPeak    = mmfTotal / N;
+  var iRms     = (mmfTotal / N) / Math.sqrt(2);
+
+  set('q4-r1', mmfCore);
+  set('q4-r2', mmfGap);
+  set('q4-r3', mmfTotal);
+  set('q4-r4', iPeak);
+  set('q4-ans', iRms);
+  showResult('q4');
+}
+
+
+/* ────────────────────────────────────────
+   Q5 — Referred Resistance to HV Side
+──────────────────────────────────────── */
+function solveQ5() {
+  var kva = v('q5-kva');
+  var v1  = v('q5-v1');
+  var v2  = v('q5-v2');
+  var pf  = v('q5-pf');
+
+  if ([kva,v1,v2,pf].some(isNaN)) { showError('q5','All values must be valid numbers.'); return; }
+  if (kva<=0) { showError('q5','kVA rating must be > 0.'); return; }
+  if (v1<=0||v2<=0) { showError('q5','Voltages must be > 0.'); return; }
+  if (pf<0||pf>1) { showError('q5','Power factor must be 0–1.'); return; }
+
+  var S   = kva * 1000;
+  var a   = v1 / v2;
+  var i2  = S / v2;
+  var z2  = (v2 * v2) / S;
+  var r2  = z2 * pf;
+  var rHV = (a * a) * r2;
+
+  set('q5-r1', i2);
+  set('q5-r2', z2);
+  set('q5-r3', r2);
+  set('q5-ans', rHV);
+  showResult('q5');
+}
+
+</script>
+</body>
+</html>
